@@ -2873,3 +2873,352 @@ login_record_info = api.user.login_record()
 ```
 
 
+##  账单明细
+
+**接口路径**：/api/render/handle/bill/getUserBillDetails
+
+**请求参数**：
+
+| **Parameter**    | **Type** | Necessary | **Description** |
+|------------------|----------|-----------|-------------|
+| start_time       | int | Y | 账期开始时间，毫秒时间戳 |
+| end_time         | int | Y | 账期结束时间，毫秒时间戳，必须大于等于 startTime |
+| user_id          | int | N | 查询的用户 ID，仅支持当前账号权限范围内的用户（当前账号、主账号、子账号、钉钉子账号） |
+| platform         | int | N | 平台号，不传默认查询全部平台 |
+| project_id       | int | N | 项目 ID |
+| project_name     | String | N | 项目名称，精确匹配 |
+| submit_user_name | String | N | 提交账号 |
+| user_name        | String | N | 消费账号 |
+| company          | String | N | 公司名称，模糊匹配 |
+| task_ids         | int[] | N | 任务 ID 集合 |
+| page_num         | int | N | 页码，从 1 开始，默认 1 |
+| page_size         | int | N | 每页条数，默认 20，最大 500 |
+
+**请求示例**：
+
+```Python
+user_bill_details = api.bill.get_user_bill_details(start_time=1790784000000, end_time=1793030399999, user_id=101033586, submit_user_name="RD_rachelxiao_son", platform=64, project_id=1433266, company="瑞云", task_ids=[123], page_size=10, page_num=1)
+```
+
+**返回参数[data]**：
+
+| **参数** | **类型** | **说明** | **备注** |
+|---------|---------|---------|---------|
+| pageCount | int | 总页数 | |
+| pageNum | int | 当前页码 | |
+| total | int | 总条数（按任务去重） | |
+| size | int | 每页条数 | |
+| items | List\<Object\> | 账单明细列表 | |
+| items.feeTime | int | 账期，毫秒时间戳 | |
+| items.startTime | int | 渲染开始时间，毫秒时间戳 | |
+| items.feeType | int | 扣费类型（当前固定返回 0） | |
+| items.taskId | int | 任务 ID | |
+| items.userId | int | 消费用户 ID | |
+| items.userName | String | 消费用户名 | |
+| items.submitUserName | String | 提交账号 | |
+| items.accountType | int | 账号类型 | 1 主账号、2 子账号 |
+| items.company | String | 公司名 | |
+| items.producer | String | 制作人 | |
+| items.projectName | String | 项目名 | |
+| items.sceneName | String | 场景名 | |
+| items.platform | int | 平台号 | |
+| items.platformName | String | 平台名称（按区域返回中/英文） | |
+| items.cgName | String | 软件名称 | |
+| items.totalFrames | int | 总帧数 | |
+| items.feeDuration | int | 渲染时长，单位秒 | |
+| items.averageDuration | int | 平均单帧耗时，单位秒，保留 3 位小数 | |
+| items.feeAmount | int | 余额支付金额 | |
+| items.couponFeeAmount | int | 渲染券支付金额 | |
+| items.couponQYFeeAmount | int | 青云券支付金额 | |
+| items.voucherFeeAmount | int | 抵扣券支付金额（负数） | |
+| items.currency | int | 币种 | 1 人民币、2 美元 |
+| items.framesRange | String | 帧范围 | |
+| items.layerName | String | 层名 | |
+| items.renderCamera | String | 渲染相机，Maya/UE 为 JSON 数组取出后的字符串 | |
+| items.taskRam | int | 内存 | |
+| items.model | String | 硬件型号 | |
+| items.graphicsCardsNum | String | 卡数 | |
+| items.resolution | String | 分辨率 | |
+| items.organizationStructure | String | 组织架构（钉钉子账号场景） | |
+
+**返回示例**：
+
+```json
+{
+  "result": true,
+  "code": 200,
+  "message": "success",
+  "data": {
+    "pageCount": 1,
+    "pageNum": 1,
+    "total": 1,
+    "size": 10,
+    "items": [
+      {
+        "feeTime": 1790784000000,
+        "startTime": 1790784000000,
+        "feeType": 0,
+        "taskId": 241556531,
+        "userId": 101033586,
+        "userName": "RD_rachelxiao_son",
+        "submitUserName": "RD_rachelxiao_son",
+        "accountType": 2,
+        "company": "瑞云",
+        "producer": "",
+        "projectName": "测试项目",
+        "sceneName": "场景1",
+        "platform": 64,
+        "platformName": "效果图",
+        "cgName": "Maya",
+        "totalFrames": 10,
+        "feeDuration": 3600,
+        "averageDuration": 360.000,
+        "feeAmount": 1.2345,
+        "couponFeeAmount": 0.0000,
+        "couponQYFeeAmount": 0.0000,
+        "voucherFeeAmount": 0.0000,
+        "currency": 1,
+        "framesRange": "1-10",
+        "layerName": "layer1",
+        "renderCamera": "camera1",
+        "taskRam": 64,
+        "model": "RTX 3090",
+        "graphicsCardsNum": "2",
+        "resolution": "1920x1080",
+        "organizationStructure": ""
+      }
+    ]
+  },
+  "serverTime": 1790784000000,
+  "requestId": "a1b2c3d4"
+}
+```
+
+
+##  账单合计
+
+**接口路径**：/api/render/handle/bill/getUserBillTotalConsume
+
+**请求参数**：
+
+| **Parameter**    | **Type** | Necessary | **Description** |
+|------------------|----------|-----------|-------------|
+| start_time       | int | Y | 账期开始时间，毫秒时间戳 |
+| end_time         | int | Y | 账期结束时间，毫秒时间戳，必须大于等于 startTime |
+| user_id          | int | N | 查询的用户 ID，仅支持当前账号权限范围内的用户（当前账号、主账号、子账号、钉钉子账号） |
+| platform         | int | N | 平台号，不传默认查询全部平台 |
+| project_id       | int | N | 项目 ID |
+| project_name     | String | N | 项目名称，精确匹配 |
+| submit_user_name | String | N | 提交账号 |
+| user_name        | String | N | 消费账号 |
+| company          | String | N | 公司名称，模糊匹配 |
+| task_ids         | int[] | N | 任务 ID 集合 |
+
+**请求示例**：
+
+```Python
+user_bill_total_consume = api.bill.get_user_bill_total_consume(start_time=1790784000000, end_time=1793030399999, user_id=101033586, submit_user_name="RD_rachelxiao_son", platform=64, project_id=1433266, company="瑞云", task_ids=[123])
+```
+
+**返回参数[data]**：
+
+| **参数** | **类型** | **说明** | **备注** |
+|---------|---------|---------|---------|
+| voucherFeeAmountTotal | int | 抵扣券支付金额合计 | |
+| feeAmountTotal | int | 余额支付金额合计 | |
+| couponFeeAmountTotal | int | 渲染券支付金额合计 | |
+| couponQYFeeAmountTotal | int | 青云券支付金额合计 | |
+
+**返回示例**：
+
+```json
+{
+  "result": true,
+  "code": 200,
+  "message": "success",
+  "data": {
+    "voucherFeeAmountTotal": 0.0000,
+    "feeAmountTotal": 1.2345,
+    "couponFeeAmountTotal": 0.0000,
+    "couponQYFeeAmountTotal": 0.0000
+  },
+  "serverTime": 1790784000000,
+  "requestId": "a1b2c3d4"
+}
+```
+
+
+##  项目名列表
+
+**接口路径**：/api/render/handle/project/loadingProjectName
+
+**请求参数**：
+
+无
+
+**请求示例**：
+
+```Python
+project_names = api.bill.loading_project_name()
+```
+
+**返回参数[data]**：
+
+| **参数** | **类型** | **说明** | **备注** |
+|---------|---------|---------|---------|
+| data | Object | 数据 | |
+| data.items | List\<Object\> | 数据项列表 | |
+| data.items.projectId | int | 项目 ID | |
+| data.items.projectName | String | 项目名 | |
+| data.items.userId | int | 项目所属用户 ID | |
+| data.items.parentUserId | int | 项目所属主账号 ID | 0 表示主账号自己的项目 |
+| data.items.isMain | int | 是否主账号项目 | 0 否、1 是；钉钉子账号返回 null |
+
+**返回示例**：
+
+```json
+{
+  "result": true,
+  "code": 200,
+  "message": "success",
+  "data": [
+    {
+      "projectId": 21,
+      "projectName": "default",
+      "userId": 101033586,
+      "parentUserId": 0,
+      "isMain": 0
+    },
+    {
+      "projectId": 1433266,
+      "projectName": "测试项目",
+      "userId": 101033586,
+      "parentUserId": 0,
+      "isMain": 0
+    }
+  ],
+  "serverTime": 1790784000000,
+  "requestId": "a1b2c3d4"
+}
+```
+
+
+##  用户名列表
+
+**接口路径**：/api/render/handle/loadingUserName
+
+**请求参数**：
+
+无
+
+**请求示例**：
+
+```Python
+user_names = api.bill.loading_user_name()
+```
+
+**返回参数[data]**：
+
+| **参数** | **类型** | **说明** | **备注** |
+|---------|---------|---------|---------|
+| data | Object | 数据 | |
+| data.items | List\<Object\> | 数据项列表 | |
+| data.items.userId | int | 用户 ID | |
+| data.items.userName | String | 用户名 | |
+
+**返回示例**：
+
+```json
+{
+  "result": true,
+  "code": 200,
+  "message": "success",
+  "data": [
+    {
+      "userId": 101033586,
+      "userName": "RD_rachelxiao_son"
+    },
+    {
+      "userId": 101033587,
+      "userName": "RD_rachelxiao_son2"
+    }
+  ],
+  "serverTime": 1790784000000,
+  "requestId": "a1b2c3d4"
+}
+```
+
+
+##  平台状态
+
+**接口路径**：/api/render/handle/getPlatformStatus
+
+**请求参数**：
+
+| **Parameter** | **Type** | Necessary | **Description** |
+|---------------|----------|-----------|-------------|
+| zone | int | N | 区域：1 国内、2 海外；不传默认取请求头解析出的区域 |
+
+**请求示例**：
+
+```Python
+user_names = api.bill.get_platform_status(zone=1)
+```
+
+**返回参数[data]**：
+
+| **参数** | **类型** | **说明** | **备注** |
+|---------|---------|---------|---------|
+| data | Object | 数据 | |
+| data.items | List\<Object\> | 数据项列表 | |
+| data.items.platform | int | 平台号 | |
+| data.items.type | int | 平台类型 | 0 GPU、1 CPU、2 效果图 CPU |
+| data.items.status | int | 平台状态 | 0 未启用、1 正常、2 繁忙、3 爆满 |
+| data.items.name | String | 显示名称 | |
+| data.items.chineseName | String | 平台中文名称 | |
+| data.items.englishName | String | 平台英文名称 | |
+| data.items.taskPrefix | String | 任务号平台前缀 | |
+| data.items.isShow | int | 是否显示 | 1 显示、0 隐藏 |
+| data.items.aiPlatform | int | 是否 AI 平台 | 1 是、0 否 |
+| data.items.isAllowedSubmit | Boolean | 当前账号是否允许提交 | |
+| data.items.isAllowedShareLink | Boolean | 是否允许分享链接 | |
+
+**返回示例**：
+
+```json
+{
+  "result": true,
+  "code": 200,
+  "message": "success",
+  "data": [
+    {
+      "platform": 8,
+      "type": 1,
+      "status": 1,
+      "name": "8",
+      "chineseName": "CPU八区（28物理核）",
+      "englishName": "CPU Region 8(28-cores)",
+      "taskPrefix": "8",
+      "isShow": 1,
+      "aiPlatform": 0,
+      "isAllowedSubmit": true,
+      "isAllowedShareLink": true
+    },
+    {
+      "platform": 64,
+      "type": 2,
+      "status": 1,
+      "name": "64",
+      "chineseName": "效果图",
+      "englishName": "Picture",
+      "taskPrefix": "64",
+      "isShow": 1,
+      "aiPlatform": 0,
+      "isAllowedSubmit": true,
+      "isAllowedShareLink": true
+    }
+  ],
+  "serverTime": 1790784000000,
+  "requestId": "a1b2c3d4"
+}
+```
